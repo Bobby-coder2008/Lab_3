@@ -1,0 +1,33 @@
+<html>
+<head>
+    <title>Наш магазин мебели</title>
+    <script type = "text/javascript" src="/static/update.js"></script>
+</head>
+<body>
+    <h1>Магазин мебели</h1>
+    <h3>добавить товар</h3>
+    <form>
+        <div>
+            <input type="text" name="prod_name" id="prod_name" >
+            <label for="prod_name">Название товара</label>
+        </div>
+        <div>
+            <input type="text" name="price" id="price" >
+            <label for="price">Цена в руб.</label>
+        </div>
+        <button onClick = "addProd()">Добавить</button>
+    </form>
+    <ul>
+        {% for product in products_list %}
+        <li>
+            <div>
+                <div>{{ product['prod_name'] }}</div>
+                <div>{{ product['price'] }} руб.</div>
+                <input value="{{ product['id']}}" onchange="updateProd(this)" type = "checkbox" name = "in_stock"  {% if product.in_stock %} checked {% endif %}>
+                <label for = "in_stock">В наличии</label>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>        
+</body> 
+</html>
