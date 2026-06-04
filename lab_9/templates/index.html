@@ -1,33 +1,37 @@
-<html>
+<!DOCTYPE html>
+<html lang="ru">
 <head>
-    <title>Наш магазин мебели</title>
-    <script type = "text/javascript" src="/static/update.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список прочитанных книг</title>
+    <script type="text/javascript" src="/static/script.js"></script>
+    <link href="static/font.css" rel="stylesheet">
 </head>
+
 <body>
-    <h1>Магазин мебели</h1>
-    <h3>добавить товар</h3>
+    <h1>Список прочитанных книг</h1>
+    <h3>Добавь свою книгу:</h3>
     <form>
         <div>
-            <input type="text" name="prod_name" id="prod_name" >
-            <label for="prod_name">Название товара</label>
+            <label for="proj_name">Автор книги</label>
+            <input type="text" name="proj_name" id="proj_name">
         </div>
         <div>
-            <input type="text" name="price" id="price" >
-            <label for="price">Цена в руб.</label>
+            <label for="link">Название книги</label>
+            <input type="text" name="link" id="link">
         </div>
-        <button onClick = "addProd()">Добавить</button>
+        <button onClick="addProject()">Добавить</button>
+        <button onClick="clearProject()">Очистить всё</button>
     </form>
     <ul>
-        {% for product in products_list %}
+        {% for book in books_list %}
         <li>
-            <div>
-                <div>{{ product['prod_name'] }}</div>
-                <div>{{ product['price'] }} руб.</div>
-                <input value="{{ product['id']}}" onchange="updateProd(this)" type = "checkbox" name = "in_stock"  {% if product.in_stock %} checked {% endif %}>
-                <label for = "in_stock">В наличии</label>
+            <div style="display: flex; gap: 10px;">
+                <div>{{ book['book_author'] }}</div>
+                <div><a href="{{  book['link'] }}">{{ book['book_name'] }} </a></div>
             </div>
         </li>
         {% endfor %}
-    </ul>        
-</body> 
+    </ul>
+</body>
 </html>

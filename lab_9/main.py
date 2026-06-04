@@ -1,39 +1,54 @@
 from flask import Flask, render_template, request
+from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
 
-app = Flask(__name__)
+
+app = Flask('Portfolio dictonary')
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///book.db'
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db = SQLAlchemy(app)
 
 
-products = [
-    {'prod_name': 'Диван', 'price': 12000, 'in_stock': False, 'id': 0},
-    {'prod_name': 'Стол', 'price': 7000, 'in_stock': True, 'id': 1},
-    {'prod_name': 'Стул', 'price': 3000, 'in_stock': False, 'id': 2},
-]
+class Book(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    book_author = db.Column(db.String(00), nullable=False)
+    book_name = db.Column(db.String(300), nullable=False)
+
+    def dict(self):
+        return f'Book{self.id}. "{self.book_author}" : {self.book_name}'
 
 
 @app.route('/')
 def main():
-    return render_template('index.html', products_list=products)
+    books = Book.query.all()
+    return render_template('index1.html', books_list=books)
 
 
-@app.route('/in_stock/<int:product_id>', methods=['PATCH'])
-def modify_product(product_id):
-    global products
-    in_stock = request.json.get('in_stock', False)
-    for product in products:
-        if product['id'] == product_id:
-            product['in_stock'] = in_stock
-            break
-    return '', 204
-
+# Добавление
 @app.route('/add', methods=['POST'])
 def add_product():
     data = request.json
-    id_last = products[-1]['id']
+    book = Book(**data)
+    db.session.add(book)
+    db.session.commit()
+
+    global books
+    id_last = books[-1]['id']
     id_new = id_last + 1
     data['id'] = id_new
-    products.append(data)
-    return 'Ok'
+    books.append(data)
+    return 'OK'
+
+# Удаление
+@app.route('/clear', methods=["POST"])
+def clear_experience():
+    Book.query.delete()
+    db.session.commit()
+    return 'Cleared successfully!'
+
 
 if __name__ == '__main__':
+    with app.app_context():
+        db.create_all()
     app.run(debug=True)
-
